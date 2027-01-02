@@ -146,7 +146,10 @@ static Pair *commprobe_creator(LAMMPS *lmp)
 // a little slack for the extra space the buffer growth functions add
 static constexpr double SLACK = 1.5 * 8.0 * 4096.0;
 
-class CommPairBuffers : public LAMMPSTest, public ::testing::WithParamInterface<std::string> {
+// The test parameter is a const char pointer instead of std::string to work around
+// a bug in GCC 14.4.1 on ARM64 used by RHEL 10 causing an internal compiler error.
+
+class CommPairBuffers : public LAMMPSTest, public ::testing::WithParamInterface<const char *> {
 protected:
     PairCommProbe *probe = nullptr;
     int nprocs           = 1;
@@ -160,7 +163,7 @@ protected:
         MPI_Comm_rank(MPI_COMM_WORLD, &me);
         LAMMPSTest::SetUp();
         BEGIN_HIDE_OUTPUT();
-        command("comm_style      " + GetParam());
+        command(std::string("comm_style      ") + GetParam());
         command("units           lj");
         command("atom_style      atomic");
         command("lattice         fcc 0.8442");
@@ -357,7 +360,7 @@ TEST_P(CommPairBuffers, SizeLimit)
 TEST_P(CommPairBuffers, TiledSeveralSources)
 {
     ASSERT_NE(probe, nullptr);
-    if ((GetParam() != "tiled") || (nprocs < 4))
+    if ((strcmp(GetParam(), "tiled") != 0) || (nprocs < 4))
         GTEST_SKIP() << "Test requires comm style tiled and at least four MPI ranks";
 
     BEGIN_HIDE_OUTPUT();
@@ -477,7 +480,7 @@ TEST_P(CommPairReceiveLimit, ReceiveOnly)
     EXPECT_TRUE(all_ranks(lmp->comm->memory_usage() == before));
 }
 
-static std::string style_name(const ::testing::TestParamInfo<std::string> &info)
+static std::string style_name(const ::testing::TestParamInfo<const char *> &info)
 {
     return info.param;
 }

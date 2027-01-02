@@ -153,7 +153,7 @@ corresponding manner.
 
 .. note::
 
-   Similarly, you should not define *union* or *intersert* regions
+   Similarly, you should not define *union* or *intersect* regions
    for use with this command that share an overlapping common face that
    is part of the overall outer boundary (interior boundary is OK), even
    if the face is smooth.  E.g. two regions of style block in a *union*
@@ -305,7 +305,7 @@ Restrictions
 This fix is part of the GRANULAR package.  It is only enabled if
 LAMMPS was built with that package.  See the :doc:`Build package <Build_package>` page for more info.
 
-.. versionadded:: TBD
+.. versionadded:: 30Dec2026
 
 The *wall/gran/region/kk* style currently supports only the
 *hooke/history* and *hertz/history* force interactions and regions of style *block*,
